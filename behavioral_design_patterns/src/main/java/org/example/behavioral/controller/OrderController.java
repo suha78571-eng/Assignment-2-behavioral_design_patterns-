@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping("/api/orders")
 public class OrderController {
 
@@ -25,13 +26,20 @@ public class OrderController {
         this.orderService = orderService;
     }
 
-    @Operation(summary = "Place a new order",
-            description = "Validates, charges, and places a new order, then notifies subscribers")
+    @Operation(
+            summary = "Place a new order",
+            description = "Validates, charges, and places a new order, then notifies subscribers"
+    )
     @PostMapping
-    public ResponseEntity<OrderDto> placeOrder(@Valid @RequestBody OrderDto orderDto) {
+    public ResponseEntity<OrderDto> placeOrder(
+            @Valid @RequestBody OrderDto orderDto) {
+
         Order order = OrderMapper.toEntity(orderDto);
         Order placed = orderService.placeOrder(order);
-        return ResponseEntity.status(HttpStatus.CREATED).body(OrderMapper.toDto(placed));
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(OrderMapper.toDto(placed));
     }
 
     @Operation(summary = "Retrieve all orders")
@@ -45,23 +53,38 @@ public class OrderController {
 
     @Operation(summary = "Get an order by ID")
     @GetMapping("/{id}")
-    public OrderDto getOrderById(@Parameter(description = "ID of the order to retrieve") @PathVariable Long id) {
-        return OrderMapper.toDto(orderService.getOrderById(id));
+    public OrderDto getOrderById(
+            @Parameter(description = "ID of the order to retrieve")
+            @PathVariable Long id) {
+
+        return OrderMapper.toDto(
+                orderService.getOrderById(id)
+        );
     }
 
-    @Operation(summary = "Update an order's status", description = "e.g. SHIPPED, CANCELLED")
+    @Operation(
+            summary = "Update an order's status",
+            description = "e.g. SHIPPED, CANCELLED"
+    )
     @PutMapping("/{id}/status")
     public OrderDto updateStatus(
-            @Parameter(description = "ID of the order to update") @PathVariable Long id,
+            @Parameter(description = "ID of the order to update")
+            @PathVariable Long id,
             @Valid @RequestBody StatusUpdateRequest request) {
-        return OrderMapper.toDto(orderService.updateStatus(id, request.getStatus()));
+
+        return OrderMapper.toDto(
+                orderService.updateStatus(id, request.getStatus())
+        );
     }
 
     @Operation(summary = "Delete an order by ID")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(
-            @Parameter(description = "ID of the order to delete") @PathVariable Long id) {
+            @Parameter(description = "ID of the order to delete")
+            @PathVariable Long id) {
+
         orderService.deleteOrder(id);
+
         return ResponseEntity.noContent().build();
     }
 }
